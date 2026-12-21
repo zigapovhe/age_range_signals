@@ -167,7 +167,7 @@ Everything below is reference.
 
 ## Regulatory Status
 
-Related laws and store rules include Texas SB 2420, Utah's and Louisiana's App Store Accountability Acts, Alabama HB 161, California AB 1043, Brazil's Digital ECA (Lei 15.211), Apple's age requirements in Australia and Singapore, and Apple's Time Allowances rules for social media apps. Google says Play will return age signals for all users by December 11, 2026. These laws keep changing, so rely on what the plugin returns at runtime instead of hard-coding regions. Current status, dates and sources are in [REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md).
+Related laws and store rules include Texas SB 2420, Utah's and Louisiana's App Store Accountability Acts, Alabama HB 161, California AB 1043, Brazil's Digital ECA (Lei 15.211), Apple's age requirements in Australia and Singapore, and Apple's Time Allowances rules for social media apps. Google said Play would start returning responses for all users by December 11, 2026, and the sharing prompt now shows up outside regulated regions too. Outside regions where a law requires sharing, the age range only comes back if the user (or their parent) agrees to share it. These laws keep changing, so rely on what the plugin returns at runtime instead of hard-coding regions. Current status, dates and sources are in [REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md).
 
 ## How It Works
 
