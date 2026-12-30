@@ -15,7 +15,7 @@ The plugin returns the age range the store has for the user, never a birth date.
 Import only `package:age_range_signals/age_range_signals.dart` and use `AgeRangeSignals.instance`.
 
 1. Call `initialize(ageGates: [13, 16, 18])` with the same gates on both platforms. Use 1 to 3 gates, at least 2 years apart. Prefer 13, 16 and 18, because they match Play's default age bands.
-2. Optional: to ask only people a law applies to, call `isEligibleForAgeFeatures()`. `false` means no law requires sharing, so skip the next steps. The app then has no age from the store. If the store can't answer, it throws. Catch that and decide by region yourself ([REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md) lists the laws). Below iOS 26.2 it throws `UnsupportedPlatformException`, but steps 3 and 4 still work on iOS 26.0 and 26.1.
+2. Optional: to ask only people a law applies to, call `isEligibleForAgeFeatures()`. If it returns `false`, skip the next steps. The app then has no age from the store. On iOS, `false` is only Apple's answer right now and can change later. If a law applies to the app anyway, keep your own regional check and don't let `false` alone hide the prompt. If the store can't answer, the call throws. Catch that and decide by region yourself ([REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md) lists the laws). Below iOS 26.2 it throws `UnsupportedPlatformException`, but steps 3 and 4 still work on iOS 26.0 and 26.1.
 3. Call `requestAgeSignalsAccess()` while the app is in the foreground. On Android, Play's prompt can appear here. On iOS it shows nothing and returns `shared`, and a refusal comes back in step 4 as `declined`.
 
    | Returns | What to do |
