@@ -1,6 +1,6 @@
 name: age_range_signals
-description: Flutter plugin for age verification supporting Google Play Age Signals API (Android) and Apple's Age Range (DeclaredAgeRange) API (iOS 26+).
-version: 0.11.2
+description: Age verification and age gates for Flutter, using Google Play Age Signals on Android and Apple's Declared Age Range on iOS.
+version: 0.11.3
 homepage: https://github.com/zigapovhe/age_range_signals
 repository: https://github.com/zigapovhe/age_range_signals
 issue_tracker: https://github.com/zigapovhe/age_range_signals/issues

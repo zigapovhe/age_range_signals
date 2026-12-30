@@ -1,3 +1,8 @@
+## 0.11.3
+
+* **Docs**: Updated the iOS sandbox table and regional status, and made small README fixes.
+* **Docs**: Added a [skill](https://dart.dev/tools/pub/package-skills) for AI coding agents. Install it with `dart run skills@ get`.
+
 ## 0.11.2
 
 * **Docs**: Fixed broken links on pub.dev.
