@@ -52,6 +52,44 @@ internal class AgeRangeSignalsPluginTest {
         assertEquals("PLAY_SERVICES_ERROR", plugin.channelErrorCode(AgeSignalsException(-6)))
     }
 
+    @Test
+    fun errorMessage_appNotFromPlay_saysWhyAndKeepsTheCode() {
+        val message = AgeRangeSignalsPlugin().errorMessage(AgeSignalsException(-9), "fallback")
+
+        assertTrue(message.contains("-9"), message)
+        assertTrue(message.contains("wasn't installed from Google Play"), message)
+    }
+
+    @Test
+    fun errorMessage_everyDocumentedCode_addsAnExplanation() {
+        val plugin = AgeRangeSignalsPlugin()
+        for (code in (-11..-1) + -100) {
+            val exception = AgeSignalsException(code)
+            val message = plugin.errorMessage(exception, "fallback")
+
+            assertTrue(message.startsWith(exception.message!!), message)
+            assertTrue(message.length > exception.message!!.length, message)
+        }
+    }
+
+    @Test
+    fun errorMessage_unknownCode_isPlaysOwnMessage() {
+        val exception = AgeSignalsException(-42)
+
+        assertEquals(
+            exception.message,
+            AgeRangeSignalsPlugin().errorMessage(exception, "fallback"),
+        )
+    }
+
+    @Test
+    fun errorMessage_otherExceptionWithoutMessage_isFallback() {
+        assertEquals(
+            "fallback",
+            AgeRangeSignalsPlugin().errorMessage(RuntimeException(), "fallback"),
+        )
+    }
+
     // --- Applicable age features (Play 0.0.6) ---
 
     @Test

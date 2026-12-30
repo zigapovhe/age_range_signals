@@ -167,7 +167,7 @@ Everything below is reference.
 
 ## Regulatory Status
 
-Related laws and store rules include Texas SB 2420, Utah's and Louisiana's App Store Accountability Acts, Alabama HB 161, California AB 1043, Brazil's Digital ECA (Lei 15.211), Apple's age requirements in Australia and Singapore, and Apple's Time Allowances rules for social media apps. Google says Play will return age signals for all users by December 11, 2026. These laws keep changing, so rely on what the plugin returns at runtime instead of hard-coding regions. Current status, dates and sources are in [REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md).
+Related laws and store rules include Texas SB 2420, Utah's and Louisiana's App Store Accountability Acts, Alabama HB 161, California AB 1043, Brazil's Digital ECA (Lei 15.211), Apple's age requirements in Australia and Singapore, and Apple's Time Allowances rules for social media apps. Outside regions where a law requires sharing, the age range only comes back if the user (or their parent) agrees to share it. These laws keep changing, so rely on what the plugin returns at runtime instead of hard-coding regions. Current status, dates and sources are in [REGULATORY.md](https://github.com/zigapovhe/age_range_signals/blob/main/REGULATORY.md).
 
 ## How It Works
 
@@ -324,6 +324,8 @@ try {
 
 An empty set means none of the known `AgeRegulatoryFeature` values apply. On iOS that doesn't mean you're in the clear, so check [eligibility](#regional-eligibility) too. On Android the set contains `declaredAgeRangeRequired` exactly when `isEligibleForAgeFeatures()` returns `true`, because both read the same Play check. The two significant-change values are iOS only.
 
+If the set has `significantAppChangeRequiresParentalConsent`, ask the parent through Apple's [PermissionKit](https://developer.apple.com/documentation/permissionkit). The plugin doesn't do this for you.
+
 Below iOS 26.4, and in apps built with Xcode older than 26.4, the call throws `UnsupportedPlatformException`, because the requirement can't be checked. On Android it throws the same exceptions as `isEligibleForAgeFeatures()`. Catch `AgeSignalsException` as in the sample, and decide by region yourself on those devices.
 
 ### 18+ Only App
@@ -423,7 +425,7 @@ Android never returns `declined`. Play reports `notShared` both when a user refu
 | `declined` | `null` / `null` | `null` | User declined to share |
 | `unknown` | `null` / `null` | Populated* | User shared, but Apple reported no bounds at all, so there's nothing to compare |
 
-\* `source` can be `null` for a declaration type the plugin doesn't recognize, even for `verified` or `supervised`. Apple's confirmation methods (payment card, government ID and so on) map to `confirmed`, not `null`.
+\* `source` can be `null` for a declaration type the plugin doesn't recognize, even for `verified` or `supervised`. Apple's confirmation methods (payment card, government ID and so on) map to `confirmed`. On iOS 26.5 and later that needs an app built with Xcode 26.5 or newer, otherwise `source` is `null`.
 
 ### Exceptions
 
@@ -438,7 +440,7 @@ Every exception extends `AgeSignalsException`. Each has a readable `message` and
 | `UserCancelledException` | iOS: the user cancelled the prompt, or (iOS 27+) declined the age range sharing setup |
 | `UserNotSignedInException` | iOS 27+: no Apple Account is signed in, or the account (such as a managed one) isn't eligible for age range sharing |
 | `NetworkErrorException` | A network or server issue stopped the request |
-| `PlayServicesException` | Android: the Play Store or Play Services is missing, outdated or unreachable. It can also mean Play stopped supporting the library version this plugin uses, so you need a newer plugin. The eligibility calls need a newer Play Store than the rest |
+| `PlayServicesException` | Android: the Play Store or Play Services is missing, outdated or unreachable. It can also mean Play stopped supporting the library version this plugin uses, so you need a newer plugin. The eligibility calls need a newer Play Store than the rest. The number in `message` is [Google's error code](https://developer.android.com/google/play/age-signals/handle-errors) |
 | `MockDataNotAllowedException` | Android: `useMockData: true` in a non-debuggable build ([why](#android-testing)) |
 | `ApiErrorException` | Any other platform API error |
 
@@ -509,16 +511,16 @@ With age gates `[13, 16, 18]`, the plugin returns this for each of Apple's scena
 
 | Sandbox scenario | `status` | ageLower | ageUpper | source |
 |---|---|---|---|---|
-| Under 13, significant change approved | `supervised` | 0 | 12 | `guardianDeclared` |
-| 13 - 15, significant change approved | `supervised` | 13 | 15 | `guardianDeclared` |
-| 16 - 17, significant change declined | `supervised` | 16 | 17 | `guardianDeclared` |
+| Under 13, age confirmed, significant change approved | `supervised` | 0 | 12 | `confirmed` |
+| 13 - 15, age confirmed, significant change approved | `supervised` | 13 | 15 | `confirmed` |
+| 16 - 17, age confirmed, significant change declined | `supervised` | 16 | 17 | `confirmed` |
 | 18+, age not confirmed, significant change not applicable | `verified` | 18 | `null` | `selfDeclared` |
 | 18+, age confirmed, significant change not applicable | `verified` | 18 | `null` | `confirmed` |
 | 18+, age confirmed, significant change applicable | `verified` | 18 | `null` | `confirmed` |
 
-The `source` column is what Apple documents for each scenario. The same Manage screen also has Revoke App Consent. It only tests App Store Server Notifications and doesn't change anything this plugin returns.
+The `source` column is what Apple documents for each scenario. For the under-18 ones, Apple says `confirmed` applies to iOS 26.5 and later. The same Manage screen also has Revoke App Consent. It only tests App Store Server Notifications and doesn't change anything this plugin returns.
 
-> **The two "declines" are different.** A `declined` *status* means the user refused to share their age (DeclaredAgeRange `.declinedSharing`). The "16 - 17, significant change **declined**" sandbox scenario is something else. It still returns the 16-17 range, so the plugin reports `supervised`. The "declined" there is a guardian's answer in PermissionKit, a separate Apple framework this plugin doesn't cover. DeclaredAgeRange has no "denied" state, so a guardian's decline shows up as the user's real age range (`supervised`). A revoked consent never reaches the plugin either. Apple stops the app from launching and tells your server with `RESCIND_CONSENT` ([Apple's age assurance Q&A](https://developer.apple.com/support/age-assurance/)). If you need the guardian's approve or deny answer, use PermissionKit and App Store Server Notifications.
+> **The two "declines" are different.** A `declined` *status* means the user refused to share their age (DeclaredAgeRange `.declinedSharing`). The "16 - 17, age confirmed, significant change **declined**" sandbox scenario is something else. It still returns the 16-17 range, so the plugin reports `supervised`. The "declined" there is a guardian's answer in PermissionKit, a separate Apple framework this plugin doesn't cover. DeclaredAgeRange has no "denied" state, so a guardian's decline shows up as the user's real age range (`supervised`). A revoked consent never reaches the plugin either. Apple stops the app from launching and tells your server with `RESCIND_CONSENT` ([Apple's age assurance Q&A](https://developer.apple.com/support/age-assurance/)). If you need the guardian's approve or deny answer, use PermissionKit and App Store Server Notifications.
 
 Apple's guide: [Testing age assurance in sandbox](https://developer.apple.com/documentation/storekit/testing-age-assurance-in-sandbox).
 

@@ -382,7 +382,7 @@ class AgeRangeSignalsPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             .addOnFailureListener { exception ->
                 result.error(
                     channelErrorCode(exception),
-                    exception.message ?: "An error occurred while requesting age signals access",
+                    errorMessage(exception, "An error occurred while requesting age signals access"),
                     "Exception type: ${exception.javaClass.simpleName}"
                 )
             }
@@ -408,7 +408,7 @@ class AgeRangeSignalsPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             .addOnFailureListener { exception ->
                 result.error(
                     channelErrorCode(exception),
-                    exception.message ?: "An error occurred while checking applicable age features",
+                    errorMessage(exception, "An error occurred while checking applicable age features"),
                     "Exception type: ${exception.javaClass.simpleName}"
                 )
             }
@@ -464,7 +464,7 @@ class AgeRangeSignalsPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             .addOnFailureListener { exception ->
                 result.error(
                     channelErrorCode(exception),
-                    exception.message ?: "An error occurred while checking age signals",
+                    errorMessage(exception, "An error occurred while checking age signals"),
                     "Exception type: ${exception.javaClass.simpleName}"
                 )
             }
@@ -494,6 +494,31 @@ class AgeRangeSignalsPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             -100 -> "API_ERROR"
             else -> "API_ERROR"
         }
+    }
+
+    /**
+     * Play's own message is only the error number ("-9: Age Signals Error:
+     * -9"), so add what Google documents for that code.
+     */
+    internal fun errorMessage(exception: Exception, fallback: String): String {
+        val message = exception.message ?: fallback
+        if (exception !is AgeSignalsException) return message
+        val explanation = when (exception.errorCode) {
+            -1 -> "The Play Age Signals API isn't available. The Play Store app might be too old. Ask the user to update it."
+            -2 -> "The Play Store app wasn't found. Ask the user to install or enable it."
+            -3 -> "No network was found. Ask the user to check their connection."
+            -4 -> "Google Play services is missing or too old. Ask the user to install, update or enable it."
+            -5 -> "Couldn't connect to the Play Store. It might be too old, or the device is low on memory. Ask the user to update it, then try again."
+            -6 -> "The Play Store app is too old. Ask the user to update it."
+            -7 -> "Google Play services is too old. Ask the user to update it."
+            -8 -> "A temporary error on the device. Try again."
+            -9 -> "The app wasn't installed from Google Play. To test a local build, use a license tester account or mock data."
+            -10 -> "Play no longer supports the library version this plugin uses. Update age_range_signals."
+            -11 -> "Play doesn't support this type of device."
+            -100 -> "An internal Play error. Try again."
+            else -> return message
+        }
+        return "$message. $explanation"
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {

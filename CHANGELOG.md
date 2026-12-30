@@ -1,3 +1,9 @@
+## 0.11.3
+
+* **Docs**: Updated the iOS sandbox table and regional status, and made small README fixes.
+* **Docs**: Added a [skill](https://dart.dev/tools/pub/package-skills) for AI coding agents. Install it with `dart run skills@ get`.
+* **Android**: Play error messages now say what went wrong and what to do, not just the error number.
+
 ## 0.11.2
 
 * **Docs**: Fixed broken links on pub.dev.

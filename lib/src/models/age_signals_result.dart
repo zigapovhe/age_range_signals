@@ -46,7 +46,8 @@ class AgeSignalsResult {
 
   /// The source of the age declaration (iOS only).
   ///
-  /// Indicates whether the age was self-declared or declared by a guardian.
+  /// Indicates whether the age was self-declared, declared by a guardian or
+  /// confirmed by Apple.
   /// Only available on iOS when user consents to share. Android reports how
   /// an age range was established through [ageRangeSource] instead.
   final AgeDeclarationSource? source;
@@ -334,6 +335,9 @@ enum AgeDeclarationSource {
   /// `governmentIDChecked`, their guardian variants and so on) and iOS 26.5
   /// folds them into a single `confirmed` case. The plugin reports
   /// `confirmed` for all of them.
+  ///
+  /// On iOS 26.5 and later this needs an app built with Xcode 26.5 or newer.
+  /// Otherwise the source is null.
   confirmed;
 
   /// Parses a source name coming over the platform channel.
